@@ -1,0 +1,38 @@
+PhoneDrop @VERSION@ - send files between your PC and Android phone (encrypted)
+
+ON THE PC
+1. Right-click PhoneDrop.zip > Extract All, then double-click PhoneDrop.exe.
+   - "Windows protected your PC"? Click More info > Run anyway.
+2. If the window says "Your phone can't connect", click the button next to it
+   and choose Yes. PhoneDrop only accepts phones on private (home) networks.
+   Never set cafe, hotel or school Wi-Fi to private.
+
+ON THE PHONE (same Wi-Fi as the PC - install and link on your own home Wi-Fi)
+3. Scan the first QR code in the PhoneDrop window with the phone camera.
+   The browser warns "connection is not private" because the PC made its
+   own security certificate: tap Advanced > Proceed. Install the app.
+4. Open the PhoneDrop app and tap your PC.
+5. The phone and the PC each show a 6-digit code. Only click Allow on the
+   PC if both codes are the same. If they differ, click Deny.
+
+USING IT
+- Phone -> PC: in Gallery or any app tap Share > PhoneDrop > Send.
+- PC -> phone: drag files or a folder onto the PhoneDrop window, then tap the
+  download arrow in the phone app. A folder arrives as one .zip file.
+- Several files at once: Select, tick them, then Download or Remove.
+- If the Wi-Fi drops, a transfer continues by itself when it's back.
+  You can use other apps meanwhile; the phone's notifications show the
+  progress. Don't swipe PhoneDrop away until it's done.
+- Choose folders: "Change folder" on the PC and in the phone app. The phone can
+  see every file in the PC folder, so use one just for PhoneDrop.
+- Close the PhoneDrop window on the PC to stop it.
+
+SECURITY
+- Everything sent over Wi-Fi is encrypted (HTTPS, TLS 1.2 or 1.3; modern
+  phones use 1.3).
+- The app only talks to your PC's exact certificate. If anything else
+  answers, it stops and says "This isn't your PC".
+- Lost or sold a phone? Click Remove next to it under "Linked phones" in the
+  PC window. It is cut off at once; your other phones stay linked.
+- Shared files never run as web pages: only photos, audio and video are
+  previewed; everything else is downloaded.

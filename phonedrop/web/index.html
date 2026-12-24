@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>PhoneDrop</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C4A1F5'/%3E%3Cpath d='M32 14v24m0 0-10-10m10 10 10-10M18 48h28' stroke='black' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/fonts/montserrat-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/fonts/montserrat-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-weight:600;font-display:swap;src:url(/fonts/montserrat-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:600;font-display:swap;src:url(/fonts/montserrat-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(/fonts/montserrat-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(/fonts/montserrat-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --ink:#000; --muted:#6E6E76; --line:#000; --hair:#E4E2EA;
+  --lav:#C4A1F5; --lav-deep:#9D6BEA; --pale:#F1E8FD; --canvas:#ECECEF; --paper:#fff; --red:#D92D3A;
+  --r-panel:32px; --r-hero:22px; --r-field:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);
+  font:500 14px/1.45 "Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lav-deep);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.015em}
+
+/* stage: three tall cards side by side, like screens on a desk */
+.stage{max-width:1240px;margin:0 auto;padding:24px}
+.board{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:1080px){ .board.pc{grid-template-columns:330px minmax(0,1fr) 340px} }
+@media (min-width:760px) and (max-width:1079px){ .board.pc{grid-template-columns:320px minmax(0,1fr)} .board.pc .details{grid-column:1 / -1} }
+.panel{background:var(--paper);border-radius:var(--r-panel);padding:26px 24px;min-width:0}
+.panel > * + *{margin-top:18px}
+
+/* connect card */
+.connect{text-align:center}
+.connect .art svg{width:100%;max-width:270px;height:auto}
+.connect h1{font-size:28px;line-height:1.14;max-width:13ch;margin-inline:auto}
+.connect .lede{margin:12px auto 0;max-width:30ch}
+.qr{width:180px;margin:18px auto 0;padding:10px;border:2px solid var(--line);border-radius:18px;background:#fff}
+.qr svg{display:block;width:100%;height:auto;image-rendering:pixelated}
+.fine{font-size:12px;color:var(--muted);max-width:32ch;margin:10px auto 0}
+.fine b{color:var(--ink)}
+details{font-size:13px;margin-top:20px;text-align:left}
+summary{cursor:pointer;font-weight:600;list-style:none;text-align:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";color:var(--lav-deep)}
+details[open] summary::after{content:" –"}
+.mono{font:500 11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;background:var(--pale);border-radius:10px;padding:8px 10px;margin-top:8px}
+
+/* files panel header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.top .over{font-size:12px;color:var(--muted)}
+.top .place{font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.2;overflow-wrap:anywhere}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#2FB36A}
+.dot.off{background:var(--red)}
+
+.search{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:var(--r-field);padding:0 14px;height:46px}
+.search svg{width:18px;height:18px;flex:none}
+.search input{border:0;outline:0;background:none;flex:1;min-width:0;height:100%}
+.search input::placeholder{color:var(--muted)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 1px;margin-inline:-1px}
+.chips::-webkit-scrollbar{display:none}
+.chip{appearance:none;flex:none;border:1.2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--lav);border-color:var(--lav)}
+
+/* the drop zone is the hero */
+.hero{display:block;background:var(--pale);border-radius:var(--r-hero);padding:18px 18px 18px;cursor:pointer;position:relative;border:2px solid transparent}
+.hero.over{border-color:var(--lav-deep);background:#E9DCFC}
+.hero .art svg{display:block;width:100%;height:auto;max-height:200px}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.hero-title{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.hero-sub{font-size:12px;color:var(--muted);margin-top:2px}
+input[type=file]{display:none}
+
+.btn{appearance:none;border:0;border-radius:999px;background:var(--lav);color:var(--ink);font-weight:700;font-size:14px;
+  padding:12px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#B58CF2}
+.btn.ghost{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{background:var(--pale)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:default}
+.round{appearance:none;width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink);text-decoration:none;padding:0}
+.round:hover{background:var(--pale)}
+.round svg{width:18px;height:18px}
+.round.quiet{border-color:var(--hair)}
+.round.quiet:hover{border-color:var(--red);color:var(--red);background:#fff}
+
+.queue{display:grid;gap:10px}
+.queue:empty{display:none}
+.qitem{font-size:12px}
+.qitem .row{display:flex;justify-content:space-between;gap:8px}
+.qitem .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar{height:8px;background:var(--pale);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--lav-deep);border-radius:99px;transition:width .15s}
+.qitem.done .bar i{background:#2FB36A}
+.qitem.err .bar i{background:var(--red);width:100%}
+.qitem.err .pct{color:var(--red)}
+
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.section-head h2{font-size:17px}
+.section-head .muted{font-size:12px}
+
+/* file rows, like an activity list */
+.files{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.file{display:flex;align-items:center;gap:12px;padding:10px 0;min-width:0}
+.file + .file{border-top:1px solid var(--hair)}
+.thumb{width:48px;height:48px;border-radius:12px;background:var(--pale);flex:none;display:grid;place-items:center;overflow:hidden;
+  font:800 10px/1 "Montserrat",sans-serif;color:var(--lav-deep);text-transform:lowercase;text-decoration:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.finfo{flex:1;min-width:0}
+.fname{font-weight:700;font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.when{font-size:12px;color:var(--muted);margin-top:2px}
+.when::first-letter{text-transform:uppercase}
+.size{font-weight:800;font-size:14px;white-space:nowrap}
+.acts{display:flex;gap:6px;flex:none}
+.new{display:inline-block;font-size:10px;font-weight:800;background:var(--lav);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.sz{display:none}
+.tip{display:flex;align-items:center;gap:10px;background:var(--pale);border-radius:18px;padding:12px 14px;font-size:13px}
+.tip .round{width:32px;height:32px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}
+
+/* details column */
+.details h2{font-size:22px;line-height:1.2}
+textarea{width:100%;min-height:92px;resize:vertical;border:1.5px solid var(--line);border-radius:var(--r-field);padding:12px 14px;background:#fff}
+textarea::placeholder{color:var(--muted)}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+.notes{display:grid;gap:10px}
+.notes:empty{display:none}
+.note{background:var(--pale);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.note .txt{white-space:pre-wrap;word-break:break-word;font-size:13px}
+.note .txt a{color:var(--ink);text-decoration-color:var(--lav-deep);text-decoration-thickness:2px}
+.note .when{margin-top:4px}
+.divider{height:1px;background:var(--hair);margin:24px 0 0}
+
+
+.path{font-size:13px;font-weight:600;background:var(--pale);border-radius:12px;padding:10px 12px;margin-top:10px;overflow-wrap:anywhere}
+
+/* selecting several files */
+.linkbtn{appearance:none;border:0;background:none;padding:0;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--lav);text-decoration-thickness:2px;text-underline-offset:3px}
+.check{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;background:#fff}
+.check svg{width:14px;height:14px;opacity:0}
+.file.sel .check{background:var(--lav);border-color:var(--lav)}
+.file.sel .check svg{opacity:1}
+.selecting .file{cursor:pointer}
+.selecting .acts{display:none}
+.selbar{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 16px}
+.selbar .n{flex:1;font-weight:700;font-size:13px;white-space:nowrap}
+.selbar .btn{padding:8px 14px;font-size:13px}
+.selbar .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.setting h2{font-size:17px}
+.setting .state{font-size:12px;color:var(--muted);margin-top:2px}
+
+.phone{display:flex;align-items:center;gap:12px;padding:10px 0}
+.phone + .phone{border-top:1px solid var(--hair)}
+
+/* confirmation */
+dialog{border:0;border-radius:28px;padding:24px;width:min(380px,calc(100vw - 40px));color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog p{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+dialog .row-end{margin-top:20px}
+
+/* banners */
+.banners{display:grid;gap:12px;margin-bottom:18px}
+.banners:empty{display:none}
+.banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px 18px}
+.banner.ask{background:var(--pale);border-color:var(--lav)}
+.banner .msg{flex:1;min-width:220px;font-size:13px}
+.banner .code{font-size:22px;font-weight:800;letter-spacing:.06em;margin-left:4px;white-space:nowrap}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;font-weight:600;
+  padding:11px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* PC window: the three cards always fill the window; each card scrolls on its own,
+   and in the files card only the list scrolls, so search and the drop area stay put. */
+@media (min-width:760px){
+  body.pc{height:100vh;overflow:hidden}
+  body.pc .stage{height:100vh;display:flex;flex-direction:column;max-width:1500px;padding:18px}
+  body.pc .banners{flex:none}
+  body.pc .board{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  body.pc .panel{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#D9CCF0 transparent}
+  body.pc .files-panel{display:flex;flex-direction:column;overflow:hidden}
+  body.pc .files-panel > *{flex:none}
+  body.pc .files-panel > .files{flex:1 1 0;min-height:60px;overflow-y:auto;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#D9CCF0 transparent}
+  body.pc .files-panel > .queue{max-height:22vh;overflow-y:auto}
+  body.pc .connect{display:flex;flex-direction:column}
+  body.pc .connect > :first-child{margin-top:auto}
+  body.pc .connect > :last-child{margin-bottom:auto}
+  body.pc .connect .art svg{max-height:24vh}
+  body.pc .qr{width:clamp(110px,21vh,180px)}
+  body.pc .hero .art svg{max-height:clamp(60px,17vh,200px)}
+  body.pc .connect h1{font-size:clamp(22px,3.3vh,28px)}
+}
+/* narrower PC windows: connect and text on the left, files on the right */
+@media (min-width:760px) and (max-width:1079px){
+  body.pc .board.pc{grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-areas:"connect files" "details files"}
+  body.pc .board.pc .connect{grid-area:connect}
+  body.pc .board.pc .files-panel{grid-area:files}
+  body.pc .board.pc .details{grid-area:details;grid-column:auto}
+  body.pc .connect .art{display:none}
+}
+/* short windows: the connect card drops the picture first */
+@media (min-width:760px) and (max-height:700px){
+  body.pc .connect .art{display:none}
+  body.pc .hero .art{display:none}
+}
+
+/* phone: one screen, tabs in a round-button bar */
+.nav{display:none}
+@media (max-width:759px){
+  html,body{background:#fff}
+  .stage{padding:0 0 92px}
+  .board{gap:0}
+  .panel{border-radius:0;padding:22px 20px}
+  .banners{margin:12px 16px 0}
+  .hero .art svg{max-height:140px}
+  .hero{padding:14px 16px 16px}
+  .size{display:none}
+  .sz{display:inline}
+  .acts{gap:4px}
+  .round{width:36px;height:36px}
+  .tip{font-size:12px;padding:10px 12px 10px 14px;border-radius:16px}
+  .selbar{gap:6px;padding:5px 5px 5px 14px}
+  .selbar .btn{padding:8px 12px}
+  body.phone [data-tab]{display:none}
+  body.phone[data-tab="files"] [data-tab~="files"],
+  body.phone[data-tab="text"] [data-tab~="text"],
+  body.phone[data-tab="more"] [data-tab~="more"]{display:block}
+  body.phone .details > .divider{display:none}
+  .nav{display:flex;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--hair);z-index:10}
+  .nav .round{width:46px;height:46px}
+  .nav .round[aria-current="page"]{background:var(--lav);border-color:var(--lav)}
+  .toast{bottom:96px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-tab="files">
+<main class="stage">
+  <div id="banners" class="banners"></div>
+  <div class="board" id="board">
+
+    <section class="panel connect hidden" id="pcCol">
+      <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" role="img" aria-hidden="true"><path d="M92,84 a64,64 0 1,0 128,0 a64,64 0 1,0 -128,0 Z" fill="#E6D7FC"/><path d="M25,46 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z" fill="#C4A1F5"/><path d="M48,70 H148 A6,6 0 0 1 154,76 V138 A6,6 0 0 1 148,144 H48 A6,6 0 0 1 42,138 V76 A6,6 0 0 1 48,70 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M53,78 H143 A3,3 0 0 1 146,81 V133 A3,3 0 0 1 143,136 H53 A3,3 0 0 1 50,133 V81 A3,3 0 0 1 53,78 Z" fill="#C4A1F5"/><path d="M62 96 H112 M62 106 H98 M62 116 H120" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 148 H166 L160 158 H36 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M189,96 H209 A7,7 0 0 1 216,103 V151 A7,7 0 0 1 209,158 H189 A7,7 0 0 1 182,151 V103 A7,7 0 0 1 189,96 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M189,104 H209 A2,2 0 0 1 211,106 V144 A2,2 0 0 1 209,146 H189 A2,2 0 0 1 187,144 V106 A2,2 0 0 1 189,104 Z" fill="#C4A1F5"/><path d="M195 152 H203" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 162 H226" fill="none" stroke="#000000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M199.0,90.0 L199.0,89.6 L199.0,89.3 L198.9,88.9 L198.9,88.5 L198.9,88.1 L198.8,87.8 L198.8,87.4 L198.8,87.0 L198.7,86.7 L198.7,86.3 L198.7,85.9 L198.6,85.6 L198.6,85.2 L198.5,84.9 L198.5,84.5 L198.4,84.2 L198.4,83.8 M197.3,77.6 L197.2,77.3 L197.1,77.0 L197.0,76.6 L197.0,76.3 L196.9,76.0 L196.8,75.7 L196.7,75.3 L196.6,75.0 L196.5,74.7 L196.4,74.4 L196.4,74.0 L196.3,73.7 L196.2,73.4 L196.1,73.1 L196.0,72.8 L195.9,72.5 L195.8,72.2 L195.7,71.8 L195.6,71.5 M193.4,65.9 L193.3,65.6 L193.2,65.4 L193.1,65.1 L192.9,64.8 L192.8,64.5 L192.7,64.2 L192.5,64.0 L192.4,63.7 L192.3,63.4 L192.1,63.2 L192.0,62.9 L191.8,62.6 L191.7,62.3 L191.6,62.1 L191.4,61.8 L191.3,61.6 L191.1,61.3 L191.0,61.0 L190.8,60.8 L190.7,60.5 M187.4,55.4 L187.2,55.2 L187.0,55.0 L186.9,54.7 L186.7,54.5 L186.5,54.3 L186.3,54.1 L186.2,53.9 L186.0,53.6 L185.8,53.4 L185.6,53.2 L185.5,53.0 L185.3,52.8 L185.1,52.6 L184.9,52.4 L184.7,52.1 L184.5,51.9 L184.4,51.7 L184.2,51.5 L184.0,51.3 L183.8,51.1 L183.6,50.9 L183.4,50.7 M178.9,46.5 L178.7,46.4 L178.5,46.2 L178.2,46.1 L178.0,45.9 L177.8,45.7 L177.6,45.6 L177.4,45.4 L177.2,45.3 L177.0,45.1 L176.8,45.0 L176.6,44.8 L176.3,44.7 L176.1,44.5 L175.9,44.4 L175.7,44.2 L175.5,44.1 L175.3,43.9 L175.0,43.8 L174.8,43.7 L174.6,43.5 L174.4,43.4 L174.2,43.3 L173.9,43.1 L173.7,43.0 M168.2,40.3 L168.0,40.2 L167.8,40.1 L167.5,40.0 L167.3,39.9 L167.1,39.8 L166.8,39.8 L166.6,39.7 L166.4,39.6 L166.1,39.5 L165.9,39.4 L165.7,39.4 L165.4,39.3 L165.2,39.2 L164.9,39.1 L164.7,39.1 L164.5,39.0 L164.2,38.9 L164.0,38.8 L163.7,38.8 L163.5,38.7 L163.3,38.7 L163.0,38.6 L162.8,38.5 L162.5,38.5 M156.4,37.5 L156.1,37.5 L155.9,37.5 L155.6,37.5 L155.4,37.5 L155.2,37.4 L154.9,37.4 L154.7,37.4 L154.4,37.4 L154.2,37.4 L153.9,37.4 L153.7,37.4 L153.4,37.4 L153.2,37.4 L152.9,37.4 L152.7,37.4 L152.4,37.4 L152.2,37.4 L151.9,37.4 L151.7,37.4 L151.4,37.5 L151.2,37.5 L150.9,37.5 L150.7,37.5 L150.4,37.5 L150.2,37.5 M144.2,38.5 L143.9,38.6 L143.7,38.7 L143.4,38.7 L143.2,38.8 L142.9,38.9 L142.7,38.9 L142.4,39.0 L142.2,39.1 L141.9,39.1 L141.7,39.2 L141.5,39.3 L141.2,39.4 L141.0,39.5 L140.7,39.5 L140.5,39.6 L140.2,39.7 L140.0,39.8 L139.7,39.9 L139.5,40.0 L139.2,40.1 L139.0,40.2 L138.8,40.3 L138.5,40.4 L138.3,40.5 M132.8,43.2 L132.5,43.4 L132.3,43.5 L132.0,43.7 L131.8,43.8 L131.6,44.0 L131.3,44.1 L131.1,44.3 L130.9,44.4 L130.6,44.6 L130.4,44.7 L130.2,44.9 L130.0,45.1 L129.7,45.2 L129.5,45.4 L129.3,45.5 L129.0,45.7 L128.8,45.9 L128.6,46.1 L128.4,46.2 L128.1,46.4 L127.9,46.6 L127.7,46.8 M123.1,50.9 L122.8,51.1 L122.6,51.3 L122.4,51.6 L122.2,51.8 L122.0,52.0" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M131.5 50.5 L121.5 53.5 L122.7 42.3" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M155,20 H175 A3,3 0 0 1 178,23 V49 A3,3 0 0 1 175,52 H155 A3,3 0 0 1 152,49 V23 A3,3 0 0 1 155,20 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 30 H172 M158 37 H172 M158 44 H167" fill="none" stroke="#C4A1F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1>Send files between your PC and phone</h1>
+      <p class="lede">Scan to get the Android app, then tap <b id="pcname">this PC</b> in it.</p>
+      <div class="qr" id="qrApp" aria-label="QR code to install the app"></div>
+      <p class="fine">If the phone says the connection isn’t private, tap Advanced, then Proceed.</p>
+      <p class="fine">Address: <b id="addr"></b></p>
+      <details>
+        <summary>Use without the app</summary>
+        <div class="qr" id="qr"></div>
+        <div class="mono" id="link"></div>
+      </details>
+    </section>
+
+    <section class="panel files-panel" data-tab="files">
+      <header class="top">
+        <div><div class="over" id="over">Files on</div><div class="place" id="place">your PC</div></div>
+        <div class="status"><span class="dot" id="dot"></span><span id="statusText">Online</span></div>
+      </header>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Search files" autocomplete="off" aria-label="Search files"></label>
+      <div class="chips" id="chips" role="group" aria-label="Show">
+        <button class="chip" data-kind="all" aria-pressed="true">All</button>
+        <button class="chip" data-kind="photo" aria-pressed="false">Photos</button>
+        <button class="chip" data-kind="video" aria-pressed="false">Videos</button>
+        <button class="chip" data-kind="doc" aria-pressed="false">Documents</button>
+        <button class="chip" data-kind="other" aria-pressed="false">Other</button>
+      </div>
+      <label class="hero" id="drop">
+        <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" role="img" aria-hidden="true"><path d="M182,40 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z" fill="#C4A1F5"/><path d="M100,18 H176 A4,4 0 0 1 180,22 V76 A4,4 0 0 1 176,80 H100 A4,4 0 0 1 96,76 V22 A4,4 0 0 1 100,18 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 72 L126 46 L140 60 L152 50 L172 72 Z" fill="#E6D7FC" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112,34 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" fill="#C4A1F5" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M39,62 H79 A3,3 0 0 1 82,65 V117 A3,3 0 0 1 79,120 H39 A3,3 0 0 1 36,117 V65 A3,3 0 0 1 39,62 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 74 H72 M44 82 H72 M44 90 H64" fill="none" stroke="#C4A1F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 96 H48 L54 102 H92 V138 H22 Z" fill="#C4A1F5" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 138 L30 108 H100 L92 138 Z" fill="#E6D7FC" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M129,104 H157 A3,3 0 0 1 160,107 V131 A3,3 0 0 1 157,134 H129 A3,3 0 0 1 126,131 V107 A3,3 0 0 1 129,104 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M137,98 H165 A3,3 0 0 1 168,101 V125 A3,3 0 0 1 165,128 H137 A3,3 0 0 1 134,125 V101 A3,3 0 0 1 137,98 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M140,103 H162 A1,1 0 0 1 163,104 V117 A1,1 0 0 1 162,118 H140 A1,1 0 0 1 139,117 V104 A1,1 0 0 1 140,103 Z" fill="#C4A1F5"/><path d="M196 138 H218 L214 120 H200 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 120 C198 114 190 104 193 90 C204 94 209 106 207 120 Z" fill="#C4A1F5" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 120 C209 106 216 96 229 95 C228 109 219 118 207 120 Z" fill="#E6D7FC" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 141 H230" fill="none" stroke="#000000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="hero-row">
+          <div><div class="hero-title" id="dropBig">Drop files here</div><div class="hero-sub"><span id="dropSmall"></span> <button type="button" class="linkbtn hidden" id="folderBtn" style="font-size:12px">Choose a folder</button></div></div>
+          <span class="btn" id="dropBtn">Choose files</span>
+        </div>
+        <input type="file" id="picker" multiple>
+        <input type="file" id="folderPicker" webkitdirectory multiple>
+      </label>
+      <div class="queue" id="queue"></div>
+      <div class="section-head"><h2>Latest files</h2><span><span class="muted" id="count"></span>&nbsp;&nbsp;<button class="linkbtn hidden" id="selectBtn">Select</button></span></div>
+      <div class="selbar hidden" id="selbar"><span class="n" id="selN">0 selected</span>
+        <button class="btn ghost" id="selAll">All</button><button class="btn" id="selDl">Download</button><button class="btn" id="selDel">Remove</button></div>
+      <div class="files" id="files"></div>
+    </section>
+
+    <section class="panel details" data-tab="text more">
+      <div data-tab="text">
+        <h2>Send text or a link</h2>
+        <textarea id="text" placeholder="Paste text or a link" style="margin-top:14px"></textarea>
+        <div class="row-end"><button class="btn ghost" id="sendClip">Send clipboard</button><button class="btn" id="sendText">Send text</button></div>
+        <div class="notes" id="notes" style="margin-top:14px"></div>
+      </div>
+      <div class="divider"></div>
+      <div id="pcFolder" class="hidden">
+        <h2 style="font-size:17px;margin-top:22px">Where files go</h2>
+        <div class="path" id="folder"></div>
+        <div class="row-end"><button class="btn ghost sm" id="openFolder">Open folder</button><button class="btn sm" id="changeFolder">Change folder</button></div>
+        <div class="setting"><div><h2>Notifications</h2><div class="state" id="notifyState">Off</div></div>
+          <button class="btn sm" id="notifyBtn">Turn on</button></div>
+        <div id="phonesBox" class="hidden"><h2 style="font-size:17px;margin-top:22px">Linked phones</h2><div id="phones"></div></div>
+      </div>
+      <div id="appFolderCard" class="hidden" data-tab="more">
+        <h2 style="font-size:17px;margin-top:22px">Downloads on this phone go to</h2>
+        <div class="path" id="appFolder"></div>
+        <div class="row-end"><button class="btn ghost sm hidden" id="appFolderReset">Use Downloads › PhoneDrop</button><button class="btn sm" id="appFolderChange">Change folder</button></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="nav" id="nav" aria-label="Sections">
+  <button class="round" data-go="files" aria-current="page" aria-label="Files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+  <button class="round" data-go="send" aria-label="Send files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14"/></svg></button>
+  <button class="round" data-go="text" aria-label="Text and links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg></button>
+  <button class="round" data-go="more" aria-label="Activity and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="ask" aria-labelledby="askText"><p id="askText"></p>
+  <div class="row-end"><button class="btn ghost" id="askNo">Cancel</button><button class="btn" id="askYes">Remove</button></div></dialog>
+<script src="/qrcode.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+// In the Android app the page has no network access of its own: reads are fetched for it
+// by the app over pinned HTTPS, and changes go through the app bridge.
+const APP = !!window.PhoneDropApp;
+let cbSeq = 0; const cbs = {};
+window.pdCallback = (id, status, text) => { const c = cbs[id]; delete cbs[id]; if (!c) return;
+  if (status >= 200 && status < 300) { try { c.res(JSON.parse(text)); } catch (_) { c.res(text); } } else c.rej(new Error(text || ("HTTP " + status))); };
+function bridge(method, path, body){ return new Promise((res, rej) => { const id = ++cbSeq; cbs[id] = {res, rej}; PhoneDropApp.call(id, method, path, body || ""); }); }
+let info = null, lastJSON = "", seen = new Set(), firstLoad = true, lastState = null;
+let kind = "all", query = "";
+const DL_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>`;
+const X_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>`;
+const EYE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6m-2.5-2.5L16 13l-2.5 2.5" stroke-linecap="round"/></svg>`;
+const COPY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2000); }
+// Our own box, because Android ignores a page's confirm() and always answers "no".
+function ask(question){
+  const d=$("#ask"); $("#askText").textContent=question;
+  return new Promise(res=>{
+    $("#askYes").onclick=()=>d.close("yes"); $("#askNo").onclick=()=>d.close("no");
+    d.onclose=()=>res(d.returnValue==="yes"); d.returnValue="no"; d.showModal(); $("#askNo").focus();
+  });
+}
+function fmtSize(b){ if(b<1024) return b+" B"; const u=["KB","MB","GB","TB"]; let i=-1; do{b/=1024;i++}while(b>=1024&&i<u.length-1); return (b<10?b.toFixed(1):Math.round(b))+" "+u[i]; }
+function ago(ms){ const s=(Date.now()-ms)/1000; if(s<45) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago";
+  return new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"short"}); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function linkify(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+// "istanbul" finds "İstanbul", "isik" finds "Işık", "resume" finds "Résumé"
+function fold(t){ return t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[ıİ]/g,"i").toLowerCase(); }
+const IMG=/\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i;
+const KINDS = { photo: IMG, video:/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i, doc:/\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|md)$/i };
+function kindOf(n){ for(const k in KINDS) if(KINDS[k].test(n)) return k; return "other"; }
+function ext(n){ const m=n.match(/\.([a-z0-9]{1,5})$/i); return m?m[1]:"file"; }
+
+async function api(path, opts={}){
+  const m = (opts.method || "GET").toUpperCase();
+  if (APP && m !== "GET") return bridge(m, path, opts.body);
+  opts.headers = Object.assign({"X-PD":"1"}, opts.headers||{});
+  const r = await fetch(path, opts);
+  if(r.status===403 && info && !info.isPC && !APP){ location.reload(); } // removed on the PC: the page says how to link again
+  if(!r.ok) throw Object.assign(new Error(await r.text()), {status:r.status});
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+}
+
+function drawLink(){
+  $("#link").textContent = info.url;
+  $("#addr").textContent = info.ips.map(ip=>ip+":"+info.port).join(" or ");
+  const draw=(el,text)=>{ const q=qrcode(0,"M"); q.addData(text); q.make(); $(el).innerHTML=q.createSvgTag({cellSize:6, margin:2, scalable:true}); };
+  draw("#qr", info.url);
+  draw("#qrApp", "https://"+info.ips[0]+":"+info.port+"/PhoneDrop.apk");
+}
+
+async function init(){
+  info = await api("/api/info");
+  if(info.isPC){
+    document.body.classList.add("pc");
+    $("#pcCol").classList.remove("hidden");
+    $("#pcFolder").classList.remove("hidden");
+    $("#board").classList.add("pc");
+    $("#over").textContent = "Files on";
+    $("#place").textContent = info.host;
+    document.title = "PhoneDrop" + (info.version ? " " + info.version : "");
+    $("#pcname").textContent = info.host;
+    checkFirewall(); setInterval(checkFirewall, 60000);
+    $("#folder").textContent = info.folder;
+    drawLink();
+    // the PC may join another Wi-Fi or a phone hotspot while this window is open
+    setInterval(async()=>{ try{ const n=await api("/api/info"); if(n.url!==info.url || String(n.ips)!==String(info.ips)){ info=n; drawLink(); } }catch(_){} }, 10000);
+    $("#dropBig").textContent = "Send to your phone";
+    $("#dropSmall").textContent = "Drop files or folders here, or";
+    $("#openFolder").onclick = () => api("/api/open-folder",{method:"POST"});
+    $("#notifyBtn").onclick = toggleNotify; drawNotify();
+    $("#folderBtn").classList.remove("hidden");
+    $("#changeFolder").onclick = async () => {
+      const b=$("#changeFolder"); b.disabled=true; b.textContent="Choose in the window";
+      try{ const r=await api("/api/folder",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+        $("#folder").textContent=r.folder; if(!r.cancelled){ toast("Folder changed"); lastJSON=""; poll(); } }
+      catch(e){ toast(String(e.message||"Couldn’t change folder").slice(0,120)); }
+      b.disabled=false; b.textContent="Change folder"; };
+    // closing this window stops PhoneDrop
+    window.addEventListener("pagehide", ()=>{ try{ fetch("/api/bye",{method:"POST",keepalive:true,headers:{"X-PD":"1"}}); }catch(_){} });
+  } else {
+    document.body.classList.add("phone");
+    $("#over").textContent = "Connected to";
+    $("#place").textContent = info.host;
+    if(APP){
+      const tip = document.createElement("div"); tip.className = "tip";
+      tip.innerHTML = '<div style="flex:1">Tip: share from any app to PhoneDrop.</div><button class="round quiet" aria-label="Hide tip">'+X_ICON+'</button>';
+      tip.querySelector("button").onclick = () => tip.remove();
+      $(".top").after(tip);
+      $("#appFolderCard").classList.remove("hidden");
+      window.pdFolderChanged = ()=>{ const n=PhoneDropApp.folderName(); $("#appFolder").textContent=n;
+        $("#appFolderReset").classList.toggle("hidden", n==="Downloads › PhoneDrop"); };
+      pdFolderChanged();
+      $("#appFolderChange").onclick = ()=>PhoneDropApp.chooseFolder();
+      $("#appFolderReset").onclick = ()=>PhoneDropApp.resetFolder();
+    }
+    $("#dropBig").textContent = "Send to your PC";
+    $("#dropSmall").textContent = "";
+  }
+  poll(); setInterval(()=>{ if(info.isPC || !document.hidden) poll(); }, 1500);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) poll(); });
+}
+
+async function poll(){
+  try{
+    const st = await api("/api/state");
+    $("#dot").classList.remove("off"); $("#statusText").textContent = "Online";
+    const j = JSON.stringify(st);
+    if(j !== lastJSON){ lastJSON = j; render(st); }
+    else refreshTimes();
+  }catch(e){
+    $("#dot").classList.add("off"); $("#statusText").textContent = "PC not reachable";
+  }
+}
+
+let fwNeeded=false, fwPublic=false, fwWork=false, pairsHTML="";
+async function checkFirewall(fresh){
+  try{ const r=await api("/api/firewall" + (fresh ? "?fresh=1" : "")); fwNeeded=r.needsFix; fwPublic=r.publicNetwork; fwWork=r.workNetwork; drawBanners(); }catch(_){}
+}
+function drawBanners(){
+  if(!info||!info.isPC) return;
+  let h = pairsHTML;
+  if(fwNeeded && fwWork) h += `<div class="banner"><div class="msg"><b>Your phone can’t connect.</b> PhoneDrop doesn’t work on a company or school network. Use your home Wi‑Fi or your phone’s hotspot.</div></div>`;
+  else if(fwNeeded && fwPublic) h += `<div class="banner"><div class="msg"><b>Your phone can’t connect.</b> This Wi‑Fi is set as public. If it’s your home Wi‑Fi, set it to private.</div>
+     <button class="btn" id="fixFw" data-private="1">Set as private</button></div>`;
+  else if(fwNeeded) h += `<div class="banner"><div class="msg"><b>Your phone can’t connect.</b> Windows Firewall is blocking it.</div>
+     <button class="btn" id="fixFw">Allow phone connections</button></div>`;
+  $("#banners").innerHTML = h;
+  const b=$("#fixFw"); if(b) b.onclick=async()=>{ b.textContent="Waiting for Windows"; try{ await api("/api/firewall",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({makePrivate:b.dataset.private==="1"})}); }catch(_){ toast("Nothing was changed"); }
+    let n=0; const t=setInterval(async()=>{ await checkFirewall(true); if(!fwNeeded||++n>20){ clearInterval(t); if(!fwNeeded) toast("Your phone can connect now"); } },1500); };
+}
+document.addEventListener("click", async e=>{
+  const pa=e.target.closest("[data-pair]"); if(!pa) return;
+  try{ await api(`/api/pair/answer?id=${encodeURIComponent(pa.dataset.pair)}&allow=${pa.dataset.allow==="1"?1:0}`,{method:"POST"}); }catch(_){ toast("That request has expired"); }
+  if(pa.dataset.allow==="1") toast("Phone connected"); lastJSON=""; poll();
+});
+
+// ---- linked phones (PC)
+function drawPhones(list){
+  $("#phonesBox").classList.toggle("hidden", !list.length);
+  $("#phones").innerHTML = list.map(p=>`<div class="phone"><div class="finfo"><div class="fname">${esc(p.name)}</div>
+      <div class="when">${p.now ? "Connected" : p.seen ? `Last seen <span data-t="${p.seen}" data-low="1">${ago(p.seen).toLowerCase()}</span>` : "Not seen yet"}</div></div>
+      <button class="btn ghost sm" data-unlink="${esc(p.id)}" data-name="${esc(p.name)}">Remove</button></div>`).join("");
+}
+document.addEventListener("click", async e=>{
+  const b=e.target.closest("[data-unlink]"); if(!b) return;
+  if(!await ask("Remove “"+b.dataset.name+"”? It can’t open your files until you link it again.")) return;
+  try{ await api("/api/phone/remove?id="+encodeURIComponent(b.dataset.unlink),{method:"POST"}); toast("Phone removed"); }
+  catch(e){ toast(/only until/.test(e.message) ? "Removed, but only until PhoneDrop closes" : "Couldn’t remove it"); }
+  lastJSON=""; poll();
+});
+
+// ---- notifications (PC): a Windows notification when the phone sends something
+let notifyOn = false;
+try { notifyOn = localStorage.getItem("pd-notify") === "1" && window.Notification && Notification.permission === "granted"; } catch(_) {}
+function drawNotify(){
+  if(!info || !info.isPC) return;
+  const st=$("#notifyState"), b=$("#notifyBtn");
+  if(!window.Notification){ st.textContent="Not supported here"; b.classList.add("hidden"); return; }
+  if(Notification.permission==="denied"){ st.textContent="Blocked in this window’s settings"; b.classList.add("hidden"); return; }
+  st.textContent = notifyOn ? "On when files or text arrive" : "Off";
+  b.textContent = notifyOn ? "Turn off" : "Turn on";
+}
+async function toggleNotify(){
+  if(!notifyOn && Notification.permission!=="granted"){ try{ await Notification.requestPermission(); }catch(_){} }
+  notifyOn = !notifyOn && Notification.permission==="granted";
+  try{ localStorage.setItem("pd-notify", notifyOn ? "1" : "0"); }catch(_){}
+  drawNotify();
+}
+function notifyArrivals(st){
+  if(!notifyOn || firstLoad || !info.isPC) return;
+  const newFiles = st.files.filter(f => f.from==="phone" && !seen.has(f.name+f.mtime));
+  const newNotes = st.notes.filter(n => n.from==="Phone" && !seenNotes.has(n.id));
+  if(document.hasFocus() || (!newFiles.length && !newNotes.length)) return;
+  let title, body, onclick;
+  if(newFiles.length===1){ title="From your phone"; body=newFiles[0].name; onclick=()=>api("/api/open?name="+encodeURIComponent(newFiles[0].name),{method:"POST"}); }
+  else if(newFiles.length>1){ title=newFiles.length+" files from your phone"; body=newFiles.slice(0,3).map(f=>f.name).join(", "); onclick=()=>api("/api/open-folder",{method:"POST"}); }
+  else { title="Text from your phone"; body=newNotes[0].text.slice(0,120); onclick=null; }
+  try{ const n=new Notification(title,{body, tag:"phonedrop", renotify:true, icon:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C4A1F5'/%3E%3Cpath d='M32 14v24m0 0-10-10m10 10 10-10M18 48h28' stroke='black' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"});
+    n.onclick=()=>{ window.focus(); if(onclick) onclick(); n.close(); }; }catch(_){}
+}
+const seenNotes = new Set();
+
+function render(st){
+  notifyArrivals(st);
+  st.notes.forEach(n=>seenNotes.add(n.id));
+  lastState = st;
+  if(info.isPC){
+    pairsHTML = (st.pairs||[]).map(p=>`<div class="banner ask"><div class="msg"><b>${esc(p.name)}</b> wants to connect. Allow only if the phone shows <span class="code">${esc(p.code)}</span></div>
+      <button class="btn ghost" data-pair="${esc(p.id)}" data-allow="0">Deny</button><button class="btn" data-pair="${esc(p.id)}" data-allow="1">Allow</button></div>`).join("");
+    drawBanners();
+  }
+  if(info.isPC) drawPhones(st.phones||[]);
+  renderFiles();
+  $("#notes").innerHTML = st.notes.map(n=>`<div class="note">
+      <div style="flex:1;min-width:0"><div class="txt">${linkify(n.text)}</div>
+      <div class="when">From ${esc(n.from)}, <span data-t="${n.time}">${ago(n.time).toLowerCase()}</span></div></div>
+      <button class="round" data-copy="${n.id}" aria-label="Copy">${COPY_ICON}</button>
+      <button class="round quiet" data-dnote="${n.id}" aria-label="Remove">${X_ICON}</button>
+    </div>`).join("");
+  window._notes = st.notes;
+  st.files.forEach(f=>seen.add(f.name+f.mtime));
+  firstLoad = false;
+}
+
+// ---- selecting several files
+let selecting = false; const selected = new Set();
+const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>`;
+function setSelecting(on){
+  selecting = on; selected.clear();
+  $("#files").classList.toggle("selecting", on);
+  $("#selbar").classList.toggle("hidden", !on);
+  $("#selectBtn").textContent = on ? "Cancel" : "Select";
+  drawSel(); renderFiles();
+}
+function drawSel(){
+  $("#selN").textContent = selected.size + (document.body.classList.contains("phone") ? "" : " selected");
+  $("#selDl").classList.toggle("hidden", info && info.isPC);
+  ["selDl","selDel"].forEach(id=>$("#"+id).disabled = selected.size===0);
+}
+
+function renderFiles(){
+  const st = lastState; if(!st) return;
+  $("#selectBtn").classList.toggle("hidden", !st.files.length);
+  for(const n of [...selected]) if(!st.files.some(f=>f.name===n)) selected.delete(n);
+  const all = st.files;
+  const list = all.filter(f => (kind==="all" || kindOf(f.name)===kind) && (!query || fold(f.name).includes(query)));
+  $("#count").textContent = !all.length ? "" : (list.length===all.length ? `${all.length} ${all.length==1?"file":"files"}` : `${list.length} of ${all.length}`);
+  const box = $("#files");
+  if(!all.length){ box.innerHTML = `<div class="empty">No files yet</div>`; return; }
+  if(!list.length){ box.innerHTML = `<div class="empty">No matching files</div>`; return; }
+  box.innerHTML = list.map(f=>{
+    const u = "/f/"+encodeURIComponent(f.name);
+    const isNew = !firstLoad && !seen.has(f.name+f.mtime);
+    const isImg = IMG.test(f.name) && !/\.heic$/i.test(f.name);
+    const th = isImg ? `<img loading="lazy" src="${u}?t=${f.mtime}" alt="" data-ext="${esc(ext(f.name))}">` : esc(ext(f.name));
+    const thumb = (!APP && isImg) ? `<a class="thumb" href="${u}" target="_blank" rel="noopener" aria-label="Preview">${th}</a>` : `<div class="thumb">${th}</div>`;
+    const main = info.isPC ? `<button class="round" data-show="${esc(f.name)}" aria-label="Show in folder" title="Show in folder">${EYE_ICON}</button>`
+      : APP ? `<button class="round" data-dl="${esc(f.name)}" aria-label="Download" title="Download">${DL_ICON}</button>`
+      : `<a class="round" href="${u}?dl=1" download="${esc(f.name)}" aria-label="Download" title="Download">${DL_ICON}</a>`;
+    const sel = selected.has(f.name);
+    return `<div class="file${sel?" sel":""}" data-name="${esc(f.name)}">${selecting ? `<span class="check" aria-hidden="true">${CHECK}</span>` : ""}${thumb}
+      <div class="finfo"><div class="fname" title="${esc(f.name)}">${isNew?'<span class="new">New</span>':''}${esc(f.name)}</div>
+        <div class="when"><span class="sz">${fmtSize(f.size)}, </span><span data-t="${f.mtime}">${ago(f.mtime)}</span></div></div>
+      <div class="size">${fmtSize(f.size)}</div>
+      <div class="acts">${main}<button class="round quiet" data-del="${esc(f.name)}" aria-label="Remove" title="Remove">${X_ICON}</button></div>
+    </div>`;
+  }).join("");
+}
+
+function refreshTimes(){ document.querySelectorAll("[data-t]").forEach(e=>{ const v=ago(+e.dataset.t); e.textContent = e.closest(".note") || e.dataset.low ? v.toLowerCase() : v; }); }
+
+// a picture that can't be shown becomes its file type
+$("#files").addEventListener("error", e=>{ if(e.target.dataset && e.target.dataset.ext) e.target.replaceWith(e.target.dataset.ext); }, true);
+$("#selectBtn").onclick = () => setSelecting(!selecting);
+$("#selAll").onclick = () => { const st=lastState; if(!st) return;
+  const vis=[...document.querySelectorAll("#files .file")].map(e=>e.dataset.name);
+  const all = vis.every(n=>selected.has(n)); vis.forEach(n=> all ? selected.delete(n) : selected.add(n)); drawSel(); renderFiles(); };
+$("#files").addEventListener("click", e=>{ if(!selecting) return; const row=e.target.closest(".file"); if(!row) return;
+  e.preventDefault(); const n=row.dataset.name; selected.has(n) ? selected.delete(n) : selected.add(n);
+  row.classList.toggle("sel", selected.has(n)); drawSel(); }, true);
+$("#selDel").onclick = async () => { const names=[...selected]; if(!names.length) return;
+  if(!await ask("Remove "+names.length+(names.length==1?" file":" files")+" from the PC?")) return;
+  let failed=0; for(const n of names){ try{ await api("/api/file?name="+encodeURIComponent(n),{method:"DELETE"}); }catch(_){ failed++; } }
+  toast(failed ? "Couldn’t remove "+failed : "Removed "+names.length); setSelecting(false); lastJSON=""; poll(); };
+$("#selDl").onclick = () => { const names=[...selected]; if(!names.length) return;
+  if(APP){ PhoneDropApp.downloadMany(JSON.stringify(names)); }
+  else names.forEach((n,i)=>setTimeout(()=>{ const a=document.createElement("a"); a.href="/f/"+encodeURIComponent(n)+"?dl=1"; a.download=n; document.body.appendChild(a); a.click(); a.remove(); }, i*600));
+  setSelecting(false); };
+
+// filters
+$("#chips").addEventListener("click", e=>{ const c=e.target.closest(".chip"); if(!c) return;
+  kind=c.dataset.kind; document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===c)); renderFiles(); });
+$("#search").addEventListener("input", e=>{ query=fold(e.target.value.trim()); renderFiles(); });
+
+// phone tabs
+function go(tab){
+  if(tab==="send"){ if(APP) PhoneDropApp.pickFiles(); else $("#picker").click(); return; }
+  document.body.dataset.tab = tab;
+  document.querySelectorAll(".nav [data-go]").forEach(b=>b.toggleAttribute("aria-current", b.dataset.go===tab));
+  document.querySelectorAll(".nav [aria-current]").forEach(b=>b.setAttribute("aria-current","page"));
+  window.scrollTo(0,0);
+}
+$("#nav").addEventListener("click", e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+
+document.addEventListener("click", async e=>{
+  const del = e.target.closest("[data-del]");
+  if(del){ if(!await ask("Remove “"+del.dataset.del+"” from the PC?")) return;
+    try{ await api("/api/file?name="+encodeURIComponent(del.dataset.del),{method:"DELETE"}); }catch(_){ toast("Couldn’t remove it"); }
+    lastJSON=""; poll(); return; }
+  const dn = e.target.closest("[data-dnote]");
+  if(dn){ try{ await api("/api/note?id="+dn.dataset.dnote,{method:"DELETE"}); }catch(_){ toast("Couldn’t remove it"); }
+    lastJSON=""; poll(); return; }
+  const dl = e.target.closest("[data-dl]");
+  if(dl){ PhoneDropApp.download(dl.dataset.dl); return; }
+  const sh = e.target.closest("[data-show]");
+  if(sh){ api("/api/show?name="+encodeURIComponent(sh.dataset.show),{method:"POST"}).catch(()=>toast("File not found")); return; }
+  const cp = e.target.closest("[data-copy]");
+  if(cp){ const n=(window._notes||[]).find(x=>x.id==cp.dataset.copy); if(n) copyText(n.text); }
+});
+
+function copyText(t){
+  const done=()=>toast("Copied");
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(done,()=>fallback()); }
+  else fallback();
+  function fallback(){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0,t.length);
+    try{ document.execCommand("copy"); done(); }catch(_){ toast("Long-press the text to copy it"); } ta.remove(); }
+}
+
+$("#sendText").onclick = async ()=>{
+  const t = $("#text").value; if(!t.trim()) return;
+  try{ await api("/api/note",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+    $("#text").value=""; toast("Text sent"); lastJSON=""; poll(); }catch(e){ toast(/too long/.test(e.message) ? "Too long. Send it as a file instead" : "Couldn’t send the text"); }
+};
+$("#sendClip").onclick = async ()=>{
+  let t = "";
+  try{ t = APP ? PhoneDropApp.clipboard() : await navigator.clipboard.readText(); }catch(_){ }
+  if(!t || !t.trim()){ toast(APP ? "The clipboard is empty" : "Nothing to send, or clipboard access was blocked"); return; }
+  try{ await api("/api/note",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+    toast("Clipboard sent"); lastJSON=""; poll(); }catch(e){ toast(/too long/.test(e.message) ? "Too long. Send it as a file instead" : "Couldn’t send the clipboard"); }
+};
+$("#text").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)) $("#sendText").click(); });
+
+// uploads
+const picker=$("#picker"), folderPicker=$("#folderPicker"), drop=$("#drop");
+picker.onchange = ()=>{ sendFiles([...picker.files]); picker.value=""; };
+folderPicker.onchange = ()=>{ sendPickedFolder([...folderPicker.files]); folderPicker.value=""; };
+$("#folderBtn").addEventListener("click", e=>{ e.preventDefault(); e.stopPropagation(); folderPicker.click(); });
+if (APP) drop.addEventListener("click", e => { e.preventDefault(); PhoneDropApp.pickFiles(); });
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>{ e.preventDefault(); handleDrop(e.dataTransfer); });
+window.addEventListener("paste",e=>{ if(document.activeElement===$("#text")||document.activeElement===$("#search")) return;
+  const fs=[...(e.clipboardData?.files||[])]; if(fs.length) sendFiles(fs.map(f=>f.name==="image.png"?new File([f],"pasted-"+Date.now()+".png",{type:f.type}):f)); });
+
+// A dropped folder is sent file by file and arrives on the PC as one .zip.
+function handleDrop(dt){
+  const entries = [...(dt.items||[])].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if(!entries.length){ sendFiles([...dt.files]); return; }
+  entries.forEach(en => {
+    if(en.isDirectory){ if(info && info.isPC) readFolder(en); else toast("Folders can be sent from the PC"); }
+    else if(en.isFile) en.file(f=>sendFiles([f]));
+  });
+}
+async function readFolder(dirEntry){
+  const out = [];
+  async function walk(dir, prefix){
+    const reader = dir.createReader();
+    for(;;){
+      const batch = await new Promise((res,rej)=>reader.readEntries(res,rej));
+      if(!batch.length) break;
+      for(const en of batch){
+        if(en.isDirectory) await walk(en, prefix + en.name + "/");
+        else out.push({ file: await new Promise((res,rej)=>en.file(res,rej)), path: prefix + en.name });
+      }
+    }
+  }
+  try{ await walk(dirEntry, ""); }catch(_){ toast("Couldn’t read that folder"); return; }
+  sendFolder(dirEntry.name, out);
+}
+function sendPickedFolder(files){
+  if(!files.length) return;
+  const groups = {};
+  files.forEach(f => { const parts=(f.webkitRelativePath||f.name).split("/"); const top=parts.length>1?parts.shift():"Folder";
+    (groups[top] = groups[top] || []).push({ file:f, path: parts.join("/") || f.name }); });
+  Object.entries(groups).forEach(([name, list]) => sendFolder(name, list));
+}
+function queueItem(label){
+  const el=document.createElement("div"); el.className="qitem";
+  el.innerHTML=`<div class="row"><span class="nm">${esc(label)}</span><span class="pct">Waiting</span></div><div class="bar"><i></i></div>`;
+  $("#queue").prepend(el); return el;
+}
+function finishItem(el, ok, msg){
+  const pct=el.querySelector(".pct"), bar=el.querySelector(".bar i");
+  if(ok){ el.classList.add("done"); bar.style.width="100%"; pct.textContent=msg||"Sent";
+    setTimeout(()=>{el.style.transition="opacity .4s";el.style.opacity="0";setTimeout(()=>el.remove(),400)},2500); lastJSON=""; poll(); }
+  else { el.classList.add("err"); pct.textContent=msg||"Failed"; }
+}
+async function sendFolder(name, list){
+  if(!list.length){ toast("That folder is empty"); return; }
+  const total = list.reduce((a,x)=>a+x.file.size,0);
+  const el = queueItem(name + " (" + list.length + (list.length==1?" file":" files") + ")");
+  const pct=el.querySelector(".pct"), bar=el.querySelector(".bar i");
+  try{ const sp = await api("/api/space"); if(sp.free>=0 && sp.free - 2*total < sp.floor){ finishItem(el,false,"PC disk almost full"); return; } }catch(_){}
+  let id;
+  try{ id = (await api("/api/bundle/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name})})).id; }
+  catch(_){ finishItem(el,false); return; }
+  let sent = 0;
+  for(const it of list){
+    const status = await new Promise(res=>{
+      const x=new XMLHttpRequest();
+      x.open("POST","/api/upload?bundle="+encodeURIComponent(id)+"&path="+encodeURIComponent(it.path)+"&mtime="+(it.file.lastModified||0));
+      x.setRequestHeader("X-PD","1"); x.setRequestHeader("Content-Type","application/octet-stream");
+      x.upload.onprogress=e=>{ if(total){ const p=(sent+e.loaded)/total*100; bar.style.width=p+"%"; pct.textContent=Math.floor(p)+"%"; } };
+      x.onload=()=>res(x.status); x.onerror=()=>res(0); x.send(it.file);
+    });
+    if(status!==200){ api("/api/bundle/cancel?id="+encodeURIComponent(id),{method:"POST"}).catch(()=>{}); finishItem(el,false, status===507 ? "PC disk almost full" : status===0 ? "Couldn’t read “"+it.file.name+"”" : ""); return; }
+    sent += it.file.size;
+  }
+  pct.textContent = "Zipping";
+  try{ const r = await api("/api/bundle/finish?id="+encodeURIComponent(id),{method:"POST"}); finishItem(el,true,"Sent as "+r.name); }
+  catch(e){ finishItem(el,false, /space/.test(e.message) ? "PC disk almost full" : "Failed"); }
+}
+
+let active=0; const waiting=[];
+function sendFiles(list){
+  if(document.body.classList.contains("phone")) go("files");
+  list.filter(f=>f.size>=0).forEach(f=>{ waiting.push({f, el: queueItem(f.name)}); });
+  pump();
+}
+function pump(){
+  while(active<2 && waiting.length){ const j=waiting.shift(); active++; upload(j.f,j.el).finally(()=>{active--;pump();}); }
+}
+function randomId(){ const a=new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+
+// If the connection drops, uploads continue where they stopped. They give up only after
+// 3 minutes without any progress, however long the whole file takes.
+const GIVE_UP_MS = 180000;
+async function upload(f, el){
+  const pct=el.querySelector(".pct"), bar=el.querySelector(".bar i");
+  try{ const sp = await api("/api/space");
+    if(sp.free >= 0 && sp.free - f.size < sp.floor){ finishItem(el,false,"PC disk almost full"); return; } }catch(_){}
+  const rid = randomId();
+  let offset = 0, furthest = 0, lastProgress = Date.now(); // sending the same part again is no progress
+  for(;;){
+    const r = await new Promise(res=>{
+      const x=new XMLHttpRequest();
+      x.open("POST",`/api/upload?name=${encodeURIComponent(f.name)}&rid=${rid}&offset=${offset}&total=${f.size}`);
+      x.setRequestHeader("X-PD","1"); x.setRequestHeader("Content-Type","application/octet-stream");
+      x.upload.onprogress=e=>{ if(offset+e.loaded > furthest){ furthest=offset+e.loaded; lastProgress=Date.now(); }
+        const p=(offset+e.loaded)/Math.max(1,f.size)*100; bar.style.width=p+"%"; pct.textContent=Math.floor(p)+"%"; };
+      x.onload=()=>{ let j={}; try{ j=JSON.parse(x.responseText); }catch(_){} res({status:x.status, j}); };
+      x.onerror=()=>res({status:0, j:{}});
+      x.send(f.slice(offset));
+    });
+    if(r.status===200 && r.j.done){ finishItem(el,true); return; }
+    if(r.status===507){ finishItem(el,false,"PC disk almost full"); return; }
+    if(r.status!==0 && r.status!==200 && r.status!==409){ finishItem(el,false); return; }
+    // Dropped: ask how far it got, then send the rest.
+    pct.textContent = "Reconnecting";
+    for(;;){
+      if(Date.now()-lastProgress > GIVE_UP_MS){ finishItem(el,false,"Failed. Check the Wi‑Fi"); return; }
+      await new Promise(done=>setTimeout(done, r.status===0 ? 2000 : 200));
+      try{ const s = await api("/api/upload/status?rid="+rid);
+        if(s.done){ finishItem(el,true); return; }
+        if(s.offset < offset) furthest = s.offset;
+        offset = s.offset; break; }
+      catch(e){ // the PC broke it off on purpose
+        if(e.status===507){ finishItem(el,false,"PC disk almost full"); return; }
+        if(e.status===500){ finishItem(el,false,"The PC can’t save files"); return; }
+      }
+    }
+  }
+}
+
+// The PC may not be reachable at the first try (Wi-Fi still connecting): keep trying.
+async function start(){
+  try{ await init(); }
+  catch(_){ $("#statusText").textContent="PC not reachable"; $("#dot").classList.add("off"); setTimeout(start,3000); }
+}
+start();
+</script>
+</body>
+</html>

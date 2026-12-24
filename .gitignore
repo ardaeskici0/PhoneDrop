@@ -1,0 +1,22 @@
+# build output
+release/
+phonedrop/out/
+phonedrop/pd-linux
+phonedrop/PhoneDrop
+phonedrop/*.exe
+phonedrop/app.rc
+phonedrop/*.syso
+phonedrop/web/PhoneDrop.apk
+android/bin/
+android/obj/
+android/gen/
+
+# secrets: the signing key lives in ~/.phonedrop-signing, never here
+*.jks
+*.keystore
+*.p12
+*.pem
+*signing*key*
+keybackup/
+password
+.env
